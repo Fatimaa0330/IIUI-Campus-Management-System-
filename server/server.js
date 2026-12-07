@@ -20,9 +20,16 @@ import Announcement from "./models/Announcement.js";
 dotenv.config();
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5174" }));
+app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json());
+async function connectDB() {
+  if (mongoose.connection.readyState >= 1) return;
+  await mongoose.connect(process.env.MONGO_URI);
+}
 
+app.use(async (req, res, next) => {
+  try { await connectDB(); next(); } catch (e) { next(e); }
+});
 app.get("/api", (req, res) => res.json({ message: "IIUI Campus API is running" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/courses", courseRoutes);
@@ -46,13 +53,17 @@ app.get("/api/dashboard", protect, async (req, res, next) => {
 app.use((req, res) => res.status(404).json({ message: "API route not found" }));
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB connected");
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-  })
-  .catch(error => {
-    console.log("Database connection failed:", error.message);
-    process.exit(1);
-  });
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+  connectDB()
+    .then(() => {
+      console.log("MongoDB connected");
+      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    })
+    .catch(error => {
+      console.log("Database connection failed:", error.message);
+      process.exit(1);
+    });
+}
+
+export default app;
