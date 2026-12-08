@@ -80,11 +80,3 @@ Faculty accounts are redirected to `/faculty`. The compact faculty workspace use
 - Search, loading messages, error messages and delete confirmation
 - Protected routes and a 404 page
 
-## Important
-- This is a student demonstration project, not an official IIUI system.
-- Never upload `.env` to GitHub.
-- Create your own GitHub branches and pull requests. Each group member must write, understand, and review their own work.
-- For deployment, use MongoDB Atlas, Render (server folder) and Vercel (client folder).
-- Set `CLIENT_URL` on Render to your deployed Vercel URL.
-- Set `VITE_API_URL` on Vercel to your deployed Render API URL plus `/api`.
-- Add the Vercel rewrite file already included in `client/vercel.json`.
